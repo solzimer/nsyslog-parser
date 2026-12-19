@@ -6,7 +6,8 @@ Although thought as a parser for stantard syslog messages, there are too many sy
 
 ## Features
 
-* [RFC 3164 (BSD)](https://tools.ietf.org/search/rfc3164) and [RFC 5424](https://tools.ietf.org/html/rfc5424) formats
+* [RFC 3164 (BSD)](https://tools.ietf.org/search/rfc3164) and [RFC 5424](https://tools.ietf.org/html/rfc5424) formats, including ISO 8601 timestamps in BSD messages
+* Supports hostnames beginning with digits and containing hyphens or underscores
 * Extracts information of non standard, erroneus or malformed messages
 * Parses [IETF Structured data](https://tools.ietf.org/html/rfc5424#section-6.3)
 * Parses [CEF Common Event Format](https://community.saas.hpe.com/t5/ArcSight-Connectors/ArcSight-Common-Event-Format-CEF-Guide/ta-p/1589306)
@@ -15,6 +16,10 @@ Although thought as a parser for stantard syslog messages, there are too many sy
 ## Installation
 
     npm install nsyslog-parser
+
+## Browser bundle
+
+Run `npm run build` to generate the browser bundles in `dist/`. The build targets ES2017 and exposes `window.NSyslog.parse`.
 
 ## Usage
 
@@ -29,14 +34,16 @@ const parser = require("nsyslog-parser");
 var bsdLine = "<34>Oct 11 22:14:15 mymachine su: 'su root' failed for lonvick on /dev/pts/8";
 
 // IETF (RFC 5424) message, with structured data and chained hostnames
-var ietfLine = "<110>1 2009-05-03T14:00:39.529966+02:00 host.example.org/relay.example.org syslogd 2138 - [exampleSDID@32473 iut="3" eventSource="Application" eventID="1011"][exampleSDID@32474 iut="4" eventSource="Application" eventID="1012"][ssign VER="0111" RSID="1" SG="0" SPRI="0" GBC="2" FMN="1" CNT="7" HB="K6wzcombEvKJ+UTMcn9bPryAeaU= zrkDcIeaDluypaPCY8WWzwHpPok= zgrWOdpx16ADc7UmckyIFY53icE= XfopJ+S8/hODapiBBCgVQaLqBKg= J67gKMFl/OauTC20ibbydwIlJC8= M5GziVgB6KPY3ERU1HXdSi2vtdw= Wxd/lU7uG/ipEYT9xeqnsfohyH0=" SIGN="AKBbX4J7QkrwuwdbV7Taujk2lvOf8gCgC62We1QYfnrNHz7FzAvdySuMyfM="] BOMAn application event log entry";
+var ietfLine = `<110>1 2009-05-03T14:00:39.529966+02:00 host.example.org/relay.example.org syslogd 2138 - [exampleSDID@32473 iut="3" eventSource="Application" eventID="1011"][exampleSDID@32474 iut="4" eventSource="Application" eventID="1012"][ssign VER="0111" RSID="1" SG="0" SPRI="0" GBC="2" FMN="1" CNT="7" HB="K6wzcombEvKJ+UTMcn9bPryAeaU= zrkDcIeaDluypaPCY8WWzwHpPok= zgrWOdpx16ADc7UmckyIFY53icE= XfopJ+S8/hODapiBBCgVQaLqBKg= J67gKMFl/OauTC20ibbydwIlJC8= M5GziVgB6KPY3ERU1HXdSi2vtdw= Wxd/lU7uG/ipEYT9xeqnsfohyH0=" SIGN="AKBbX4J7QkrwuwdbV7Taujk2lvOf8gCgC62We1QYfnrNHz7FzAvdySuMyfM="] BOMAn application event log entry`;
 
 // Syslog CEF (Common Event Format)
 var cefLine = "Jan 18 11:07:53 dsmhost CEF:0|Trend Micro|Deep Security Manager|<DSM version>|600|User Signed In|3|src=10.52.116.160 suser=admin target=admin msg=User signed in from 2001:db8::5";
-console.log(parser(bsdLine);
-console.log(parser(ietfLine);
-console.log(parser(cefLine);
+console.log(parser(bsdLine));
+console.log(parser(ietfLine));
+console.log(parser(cefLine));
 ```
+
+For invalid input that prevents parsing, the parser returns an `err` object with a `name` and `message` instead of throwing.
 
 ## Results
 
@@ -139,6 +146,7 @@ console.log(parser(cefLine);
 
 Options is a javascript object with the following parameters:
 * cef : Parse CEF strcuture (*true* by default)
-* fields : Parse Syslog structured data (*true* by default)
+* fields : Parse comma-separated syslog `key=value` fields (*true* by default). Returns an object when fields are found, or an empty array otherwise.
 * pid : Separate the PID field in case the **app** header field has the **app[pid]** format (true by default)
+* headerOnly : Parse header fields only. Skips CEF, LEEF, and message-field parsing; omits `message` but retains `originalMessage` and RFC 5424 header structured data (*false* by default)
 *	generateTimestamp: If *true* and no timestamp can be parsed from the line, sets the current timestamp. Otherwise, leave the field as *undefined* (*true* by default)

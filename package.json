@@ -8,6 +8,13 @@
   "main": "parser.js",
   "license": "MIT",
   "repository": "solzimer/nsyslog-parser",
+  "scripts": {
+    "test": "node test.js",
+    "build": "npm run build:browser && npm run build:browser:min",
+    "build:browser": "esbuild browser.js --bundle --platform=browser --format=iife --target=es2017 --sourcemap --outfile=dist/nsyslog-parser.js",
+    "build:browser:min": "esbuild browser.js --bundle --platform=browser --format=iife --target=es2017 --minify --outfile=dist/nsyslog-parser.min.js",
+    "benchmark": "node test/benchmark.js"
+  },
   "keywords": [
     "syslog",
     "parser",
@@ -20,15 +27,7 @@
     "ArcSight",
     "bsd"
   ],
-  "dependencies": {},
   "devDependencies": {
-    "@babel/core": "^7.7.2",
-    "@babel/preset-env": "^7.7.1",
-    "grunt": "^1.0.4",
-    "grunt-babel": "^8.0.0",
-    "grunt-browserify": "^5.3.0",
-    "grunt-contrib-clean": "^2.0.0",
-    "grunt-contrib-uglify": "^4.0.1",
-    "load-grunt-tasks": "^4.0.0"
+    "esbuild": "^0.28.2"
   }
 }

@@ -1,4 +1,3 @@
-const FRX = /[a-zA-Z][a-zA-Z0-9]+=/;
 const LEEF_FIELDS = [
 	{k:"leefVersion",v1:true,v2:true}, 
 	{k:"vendor",v1:true,v2:true}, 
@@ -60,8 +59,9 @@ function splitFields(msg, delimiter) {
 	let tokens = msg.split(delimiter);
 
 	let map = tokens.reduce((map,token)=>{
-		let keyval = token.split('=');
-		map[keyval[0]] = keyval[1];
+		let separator = token.indexOf('=');
+		let key = separator<0 ? token : token.substring(0,separator);
+		map[key] = separator<0 ? undefined : token.substring(separator+1);
 		return map;
 	},{});
 

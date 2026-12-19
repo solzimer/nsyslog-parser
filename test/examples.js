@@ -428,8 +428,7 @@ module.exports = [
   },
   "fields": {
     "src": "10.0.0.1",
-    "act": "blocked a",
-    "\\": "",
+    "act": "blocked a =",
     "dst": "1.1.1.1"
   },
   "header": "Sep 19 08:26:10 host "

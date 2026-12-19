@@ -1,4 +1,4 @@
-const FRX = /[a-zA-Z][a-zA-Z0-9]+=/;
+const FIELD_START = /(?:^|\s)([a-zA-Z][a-zA-Z0-9]*)=/g;
 const CEP_FIELDS = [
 	"version",
 	"deviceVendor",
@@ -16,7 +16,8 @@ function splitHeaders(text) {
 	var fields = 7;
 	var curr = "";
 
-	text.split("").forEach(ch=>{
+	for(let i=0;i<text.length;i++) {
+		let ch = text[i];
 		if(!fields) {
 			curr += ch;
 		}
@@ -41,7 +42,7 @@ function splitHeaders(text) {
 				curr += ch;
 			}
 		}
-	});
+	}
 
 	if(curr.length)
 		arr.push(curr);
@@ -51,32 +52,26 @@ function splitHeaders(text) {
 }
 
 function splitFields(msg) {
-	let tokens = msg.split(" ");
 	let map = {};
+	let matches = [];
+	let match;
 
-	let token = null;
-	while(tokens.length) {
-		if(!token) {
-			token = tokens.shift();
-			if(token.indexOf('=')>=0) {
-				let kv = token.split("=");
-				token = kv[0];
-				map[token] = kv[1];
-			}
-			else {
-				map[token] = "";
-			}
-		}
-		else {
-			let val = tokens.shift();
-			if(val.indexOf('=')<0) {
-				map[token] += ` ${val}`;
-			}
-			else {
-				token = null;
-				tokens.unshift(val);
-			}
-		}
+	while((match=FIELD_START.exec(msg))!==null) {
+		matches.push({
+			key:match[1],
+			valueStart:match.index+match[0].length,
+			start:match.index
+		});
+	}
+
+	for(let i=0;i<matches.length;i++) {
+		let field = matches[i];
+		let end = i+1<matches.length ? matches[i+1].start : msg.length;
+		map[field.key] = msg.substring(field.valueStart,end).replace(/\\([\\=nr])/g,(match,escaped)=>{
+			if(escaped==="n") return "\n";
+			if(escaped==="r") return "\r";
+			return escaped;
+		});
 	}
 
 	return map;
